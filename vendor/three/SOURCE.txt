@@ -1,0 +1,3 @@
+three.js r187 (npm three@0.187.0, MIT, (c) three.js authors).
+Files copied unmodified from the npm package: build/three.module.js, build/three.core.js, examples/jsm/controls/OrbitControls.js, LICENSE.
+Tarball sha512 verified against registry integrity.
