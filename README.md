@@ -8,6 +8,10 @@ It is a preliminary design study. Nothing has been built or fired.
 
 **[Open the live page](https://harshjoshi7.github.io/regen-rocket-engine/)**
 
+![Cutaway of the engine in the Cooling view: channels in the copper wall, the ethanol film below the injector, wall temperatures and burnout margin](docs/cooling.jpg)
+
+![Hot gas view at sea level: computed gas temperature from the chamber through the throat to the first shock in the plume](docs/hot-gas.jpg)
+
 ## Open it on your computer
 
 ```powershell
