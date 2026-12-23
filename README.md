@@ -6,7 +6,9 @@ sprayed on the hot wall as a cooling film.
 
 It is a preliminary design study. Nothing has been built or fired.
 
-## Open it
+**[Open the live page](https://harshjoshi7.github.io/regen-rocket-engine/)**
+
+## Open it on your computer
 
 ```powershell
 python -m http.server 8774 --bind 127.0.0.1 --directory web
