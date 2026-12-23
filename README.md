@@ -105,3 +105,8 @@ These checks cover the parts. They do not prove that this engine would work.
 ## Third-party software
 
 [three.js](https://threejs.org/) r187 (MIT) is included unmodified in `web/vendor/three`.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The thermochemical data from NASA CEA (Apache 2.0) and Cantera keep their own
+licences, and so does three.js (`web/vendor/three/LICENSE`).
