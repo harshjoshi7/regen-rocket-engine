@@ -11,8 +11,11 @@ const canvas = $("#canvas"), panel = $("#panel"), stage = $("#stage");
 let E, model, gas, tab = "engine", station, heat = "nominal", film = "expected", surface = "Twg", alt = "0", tags = [];
 const flows = {};
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+let renderer = null;                                        // stays null without WebGL: the panel still works
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+} catch {}
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xe9ecee);
 const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 60), controls = new OrbitControls(camera, canvas);
@@ -281,7 +284,7 @@ function moveCoolant(dt) {
 
 function resize() {
   const W = stage.clientWidth, H = stage.clientHeight;
-  if (!W || !H) return;
+  if (!W || !H || !renderer) return;
   renderer.setSize(W, H, false);
   camera.aspect = W / H;
   camera.updateProjectionMatrix();
@@ -311,9 +314,14 @@ try {
   gas.setFlow(flows[alt]);
   const first = location.hash.slice(1);
   open(TABS[first] ? first : "engine");
-  $("#message").hidden = true;
-  new ResizeObserver(() => { resize(); home(); }).observe(stage);
-  renderer.setAnimationLoop(frame);
+  if (renderer) {
+    $("#message").hidden = true;
+    new ResizeObserver(() => { resize(); home(); }).observe(stage);
+    renderer.setAnimationLoop(frame);
+  } else {
+    $("#message").textContent = "This browser cannot show the 3D view (WebGL is off). The figures in every tab still work.";
+    $("#labels").hidden = $("#tools").hidden = true;
+  }
 } catch (e) {
   console.error(e);
   $("#message").textContent = `The results could not be loaded (${e.message}). Start the page from a web server, as the README explains.`;
