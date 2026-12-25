@@ -1,16 +1,16 @@
 # 550 lbf ethanol / LOX rocket engine
 
-An interactive 3D model of a small regeneratively cooled rocket engine, with the calculations behind it.
-Ethanol runs through 72 channels in the copper wall before it burns with liquid oxygen. At the injector, 11% of it is
-sprayed on the hot wall as a cooling film.
+Look inside a small regeneratively cooled rocket engine, change its cooling and fire it on a test stand without
+burning through the wall. Ethanol runs through 72 channels in the copper wall before it burns with liquid oxygen. At the
+injector, 11% of it is sprayed on the hot wall as a cooling film.
 
 It is a preliminary design study. Nothing has been built or fired.
 
 **[Open the live page](https://harshjoshi7.github.io/regen-rocket-engine/)**
 
-![Cutaway of the engine in the Cooling view: channels in the copper wall, the ethanol film below the injector, wall temperatures and burnout margin](docs/cooling.jpg)
+![The engine firing on the test stand, with the map of safe valve settings, the readings and the two valves below it](docs/test-stand.jpg)
 
-![Hot gas view at sea level: computed gas temperature from the chamber through the throat to the first shock in the plume](docs/hot-gas.jpg)
+![Close view of the 72 cooling channels with the outer shell removed](docs/channels.jpg)
 
 ## Open it on your computer
 
@@ -19,6 +19,13 @@ python -m http.server 8774 --bind 127.0.0.1 --directory web
 ```
 
 Then open http://127.0.0.1:8774. Any Python 3 will do, and no internet connection is needed.
+
+The page has three parts:
+
+- **Look inside:** scroll through the wall, the channels, the fuel film, the throat and the plume.
+- **Fire it:** five tests on the stand. You set the ethanol and oxygen valves on a map that shows where the wall survives.
+  Two of the tests need a different cooling design, which you make with four sliders.
+- **Inspect:** all results of the design, in these views:
 
 | View | Shows |
 |---|---|
@@ -39,6 +46,8 @@ py -3.12 -m venv .venv
 .venv\Scripts\python.exe validate.py     # writes results/validation.md
 .venv\Scripts\python.exe -m pytest -q
 ```
+
+`tests/test_bench.py` needs Node.js for two of its three checks and skips them without it.
 
 All inputs are in `Inputs` in `regen/design.py`. After changing one, run `build.py` again.
 
@@ -91,6 +100,16 @@ All 14 checks pass: [results/validation.md](results/validation.md). The most use
 
 These checks cover the parts. They do not prove that this engine would work.
 
+## The calculation behind the test stand
+
+`regen/offdesign.py` repeats the design calculation for the finished engine at any pair of valve settings: chamber pressure, thrust,
+film, wall temperatures and burnout margin at 121 stations. `web/js/bench.js` does the same in the browser, with the
+combustion gas and the ethanol taken from tables. In 24 random cases the two differ by at most 0.4% in thrust, 0.1% in
+wall temperature and 2.6% in burnout margin.
+
+How fast the valves move, the start-up, the oxygen pipe getting colder and the time until the wall burns through are game
+values. So are two limits: 0.5 mm of copper between channels, and channels at most three times as deep as they are wide.
+
 ## Assumptions and limits
 
 - Combustion efficiency 93% and nozzle efficiency 96% are assumed, not calculated.
@@ -106,11 +125,13 @@ These checks cover the parts. They do not prove that this engine would work.
   term, and doubling it moves the first shock upstream noticeably.
 - Not analysed: thermal stress, fatigue, bolt preload, combustion stability, start and shutdown, oxygen compatibility.
 - No strength data for GRCop-42 at temperature was found in the sources read, so no strength margin is claimed.
+- At low chamber pressure the jet would separate from the nozzle wall. The thrust on the test stand leaves that out.
 - Flange, manifold, fitting and sensor shapes are illustrative.
 
 ## Third-party software
 
-[three.js](https://threejs.org/) r187 (MIT) is included unmodified in `web/vendor/three`.
+[three.js](https://threejs.org/) r187 (MIT) is included unmodified in `web/vendor/three`. The fonts Anybody and Instrument Sans
+(SIL Open Font License) are in `web/fonts`.
 
 ## Licence
 

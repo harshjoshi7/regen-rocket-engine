@@ -4,29 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>550 lbf regenerative rocket engine</title>
-<meta name="description" content="Interactive 3D model of a 550 lbf ethanol and liquid oxygen rocket engine, with computed gas flow and cooling.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 1h8v5L9.5 9l3 6h-9l3-6L4 6z' fill='%23b5653f'/%3E%3C/svg%3E">
+<meta name="description" content="Look inside a 550 lbf ethanol and liquid oxygen rocket engine in 3D, change its cooling and fire it on a test stand without burning through the wall.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="550 lbf regenerative rocket engine">
+<meta property="og:description" content="Look inside a small rocket engine in 3D, change its cooling and fire it on a test stand without burning through the wall.">
+<meta property="og:url" content="https://harshjoshi7.github.io/regen-rocket-engine/">
+<meta property="og:image" content="https://harshjoshi7.github.io/regen-rocket-engine/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 1h8v5L9.5 9l3 6h-9l3-6L4 6z' fill='%23d9784e'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{"imports": {"three": "./vendor/three/three.module.js"}}</script>
 <script type="module" src="js/app.js"></script>
 </head>
-<body>
+<body data-mode="story">
+<canvas id="canvas" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true" hidden></div>
+<div id="probe" hidden></div>
 <header>
-  <h1>550 lbf ethanol / LOX engine</h1>
-  <div id="tabs" role="tablist" aria-label="Views"></div>
+  <a class="home" href="#story">550 lbf engine</a>
+  <nav aria-label="Sections"><a href="#story">Look inside</a><a href="#test">Fire it</a><a href="#inspect">Inspect</a></nav>
 </header>
+<p id="loading" role="status">Loading the engine.</p>
 <main>
-  <section id="stage" aria-label="3D model">
-    <canvas id="canvas" aria-label="3D model of the engine. Drag to turn, scroll to zoom, right-drag to move."></canvas>
-    <div id="labels" aria-hidden="true"></div>
-    <div id="probe" hidden></div>
-    <div id="tools">
-      <label for="cut">Cut away</label><input id="cut" type="range" min="0" max="180" step="5"><output id="cut_o" for="cut"></output>
-      <button type="button" id="home">Reset view</button>
+<section id="story" aria-label="How the engine survives">
+  <div class="beat first"><div class="text">
+    <h1><span>Hotter than</span> <span>its own</span> <span>walls can take</span></h1>
+    <p>A small rocket engine that burns ethanol and liquid oxygen inside a copper wall <b data-f="wallmm">0.8</b> mm thick. Scroll to see how the copper survives, then fire it yourself.</p>
+    <p><a class="button" href="#test">Fire the engine</a></p>
+  </div></div>
+  <div class="beat"><div class="text">
+    <h2>Inside, the gas is at <b data-f="gasT">2,483</b> K</h2>
+    <p>NASA lists 1,023 K as the highest temperature for using this copper alloy. Without cooling, the wall would not last.</p>
+  </div></div>
+  <div class="beat"><div class="text">
+    <h2>The fuel goes through the wall first</h2>
+    <p>Ethanol enters at the nozzle and runs up <b data-f="n">72</b> channels, each about a millimetre wide. It goes in at <b data-f="tin">298</b> K, comes out at <b data-f="tout">393</b> K and carries away <b data-f="heat">163</b> kW.</p>
+  </div></div>
+  <div class="beat"><div class="text">
+    <h2>Then some of it is sprayed on the inside</h2>
+    <p><b data-f="holes">36</b> small holes put <b data-f="share">11</b>% of the ethanol on the hot wall. It stays liquid for the first <b data-f="wet">13</b> mm. After that its vapour keeps some of the heat away.</p>
+  </div></div>
+  <div class="beat"><div class="text">
+    <h2>The throat takes the worst of it</h2>
+    <p>Up to <b data-f="q">8.6</b> MW flow into each square metre here. If the ethanol boils off the wall, the copper burns through. The heat stays <b data-f="margin">1.68</b> times below that limit, and <b data-f="failed">1.14</b> times if the film fails.</p>
+  </div></div>
+  <div class="beat"><div class="text">
+    <h2>Mach 1 at the throat, Mach <b data-f="mach">2.7</b> at the exit</h2>
+    <p>The flow was computed from the injector to the plume. The first shock stands <b data-f="shock">93</b> mm behind the nozzle.</p>
+  </div></div>
+</section>
+
+<section id="test" aria-labelledby="test-h">
+  <div class="see">
+    <h2 id="test-h">Keep the wall alive</h2>
+    <fieldset id="views"><legend class="vh">Camera</legend>
+      <label><input type="radio" name="view" value="stand" checked><span>Stand</span></label><label><input type="radio" name="view" value="nozzle"><span>Nozzle</span></label><label><input type="radio" name="view" value="inside"><span>Inside</span></label>
+    </fieldset>
+  </div>
+  <div id="desk">
+    <div id="tests" role="group" aria-label="Tests"></div>
+    <div class="col plan">
+      <p id="brief"></p>
+      <ul id="goals"></ul>
+      <div class="meter"><span>Held for</span><output id="held"></output><i><em id="held-bar"></em></i></div>
+      <div class="meter"><span>Wall</span><output id="wall"></output><i><em id="wall-bar"></em></i></div>
+      <div class="acts"><button type="button" id="go" class="button">Start the engine</button><button type="button" id="show">Show me</button><button type="button" id="sound" aria-pressed="false">Sound</button></div>
     </div>
-    <p id="message" role="status">Loading the results.</p>
-  </section>
+    <div class="col chart">
+      <canvas id="map" tabindex="0" role="application" aria-label="Map of the two valves. Drag, or use the arrow keys, to set the ethanol and oxygen flow."></canvas>
+      <ul class="key"><li class="best">passes the test</li><li class="safe">safe</li><li class="risk">too close</li><li class="hot">burns through</li><li class="none">not possible</li></ul>
+      <p id="say" role="status"></p>
+    </div>
+    <div class="col side">
+      <div class="tabs"><button type="button" id="t-read">Readings</button><button type="button" id="t-cool">Cooling</button></div>
+      <div id="readings">
+        <dl>
+          <div class="big"><dt>Burnout margin</dt><dd id="r-margin"></dd></div><div class="big"><dt>Thrust</dt><dd id="r-thrust"></dd></div>
+          <div><dt>Chamber</dt><dd id="r-pc"></dd></div><div><dt>Impulse</dt><dd id="r-isp"></dd></div><div><dt>Oxygen : fuel</dt><dd id="r-of"></dd></div>
+          <div><dt>Hottest wall</dt><dd id="r-hot"></dd></div><div><dt>Ethanol out</dt><dd id="r-tb"></dd></div><div><dt>Ethanol supply</dt><dd id="r-supply"></dd></div>
+        </dl>
+        <label for="v-fuel">Ethanol valve<output id="vo-fuel"></output></label><input type="range" id="v-fuel">
+        <label for="v-lox">Oxygen valve<output id="vo-lox"></output></label><input type="range" id="v-lox">
+      </div>
+      <div id="cooling" hidden>
+        <div id="knobs"></div>
+        <p id="fault" role="status"></p>
+        <button type="button" id="stock">Back to the original engine</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inspect" aria-label="Every view of the engine">
+  <div id="tabs" role="tablist" aria-label="Views"></div>
+  <div class="see"></div>
   <aside id="panel" role="tabpanel" aria-live="off"></aside>
+  <div id="tools">
+    <label for="cut">Cut away</label><input id="cut" type="range" min="0" max="180" step="5"><output id="cut_o" for="cut"></output>
+    <button type="button" id="nearer" aria-label="Move closer">+</button><button type="button" id="farther" aria-label="Move away">&minus;</button><button type="button" id="home">Reset view</button>
+  </div>
+</section>
 </main>
+
+<footer id="notes">
+  <div>
+    <h2>What is calculated, and what is a game</h2>
+    <p>The flame, the thrust, the cooling and the burnout limit are calculated in your browser every time you move a valve. The method is the one used to design the engine, and an automatic test compares the two.</p>
+    <p>How fast the valves move, the start-up, the cooling of the oxygen pipe and the time until the wall burns through are game values. NASA's burnout tests scatter by about 30% around the formula, which is why the safe area begins at a margin of 1.3.</p>
+  </div>
+  <div>
+    <h2>Limits</h2>
+    <p>A preliminary design study. Nothing here has been built or fired, and it is no guide to building one. Thermal stress, combustion stability and real start-up are not calculated. At low pressure the jet would separate from the nozzle, which the thrust figure leaves out.</p>
+    <p><a href="https://github.com/harshjoshi7/regen-rocket-engine">Code, sources and checks on GitHub</a></p>
+  </div>
+</footer>
 </body>
 </html>

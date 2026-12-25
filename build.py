@@ -10,6 +10,7 @@ import numpy as np
 from regen.design import PA, R_U, Engine, film_holes, injector
 from regen.film import EXPECTED, WEAK
 from regen.flow import NozzleFlow
+from regen.offdesign import tables
 
 OUT = Path(__file__).parent / "web" / "data"
 # still air at each altitude: pressure [Pa], temperature [K], US Standard Atmosphere 1976
@@ -109,6 +110,7 @@ def main():
         walls=walls, film=film, wall_bending_stress=bend, flows=flows,
         injector={q: (float(v) if isinstance(v, float) else v) for q, v in inj.items()})
     (OUT / "engine.json").write_text(json.dumps(data, default=float))
+    (OUT / "bench.json").write_text(json.dumps(tables(eng), separators=(",", ":")))
 
 
 if __name__ == "__main__":
